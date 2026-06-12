@@ -15,6 +15,7 @@ pub use helix_view::handlers::{word_index, Handlers};
 use self::document_colors::DocumentColorsHandler;
 use self::document_links::DocumentLinksHandler;
 
+pub mod auto_reload;
 mod auto_save;
 mod code_action_hint;
 pub mod completion;
@@ -52,6 +53,7 @@ pub fn setup(config: Arc<ArcSwap<Config>>) -> Handlers {
         code_action_hint,
     };
 
+    auto_reload::setup();
     helix_view::handlers::register_hooks(&handlers);
     completion::register_hooks(&handlers);
     signature_help::register_hooks(&handlers);
