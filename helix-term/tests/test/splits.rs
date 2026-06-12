@@ -230,7 +230,7 @@ async fn test_reload_all_with_split_jumplist() -> anyhow::Result<()> {
 
     test_key_sequence(
         &mut app,
-        Some("<C-w>s]<space>%2Gms/:rla<ret>%J<C-w>q"),
+        Some("<C-w>s]<space>%2Gms/:rla!<ret>%J<C-w>q"),
         Some(&|app| {
             helpers::assert_status_not_error(&app.editor);
         }),
