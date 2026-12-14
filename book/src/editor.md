@@ -409,9 +409,10 @@ layout = ["diff", "diagnostics", "line-numbers", "spacer"]
 
 Options for the line number gutter
 
-| Key         | Description                             | Default |
-| ---         | ---                                     | ---     |
-| `min-width` | The minimum number of characters to use | `3`     |
+| Key              | Description                                                                          | Default |
+| ---              | ---                                                                                  | ---     |
+| `min-width`      | The minimum number of characters to use                                              | `3`     |
+| `wrap-indicator` | Text shown right-aligned on soft wrapped lines, highlighted with `ui.virtual.wrap`   | `""`    |
 
 Example:
 

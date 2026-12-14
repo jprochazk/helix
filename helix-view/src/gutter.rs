@@ -1,6 +1,7 @@
 use std::fmt::Write;
 
 use helix_core::syntax::config::LanguageServerFeature;
+use helix_core::unicode::width::UnicodeWidthStr;
 
 use crate::{
     editor::GutterType,
@@ -159,6 +160,8 @@ pub fn line_numbers<'doc>(
 
     let linenr = theme.get("ui.linenr");
     let linenr_select = theme.get("ui.linenr.selected");
+    let wrap_style = theme.get("ui.virtual.wrap");
+    let wrap_indicator = view.gutters.line_numbers.wrap_indicator.clone();
 
     let current_line = doc
         .text()
@@ -194,14 +197,19 @@ pub fn line_numbers<'doc>(
 
                 if first_visual_line {
                     write!(out, "{:>1$}", display_num, width).unwrap();
+                    Some(style)
                 } else {
-                    write!(out, "{:>1$}", " ", width).unwrap();
+                    write_wrapped_line_number(out, width, &wrap_indicator).then_some(wrap_style)
                 }
-
-                first_visual_line.then_some(style)
             }
         },
     )
+}
+
+fn write_wrapped_line_number(out: &mut String, width: usize, wrap_indicator: &str) -> bool {
+    let padding = width.saturating_sub(wrap_indicator.width());
+    write!(out, "{:padding$}{wrap_indicator}", "").unwrap();
+    !wrap_indicator.is_empty()
 }
 
 /// The width of a "line-numbers" gutter
@@ -364,6 +372,29 @@ mod tests {
     use helix_core::{syntax, Rope};
 
     #[test]
+    fn test_wrapped_line_number() {
+        let mut out = String::new();
+        assert!(!write_wrapped_line_number(&mut out, 3, ""));
+        assert_eq!(out, "   ");
+
+        let mut out = String::new();
+        assert!(write_wrapped_line_number(&mut out, 3, "↪"));
+        assert_eq!(out, "  ↪");
+
+        let mut out = String::new();
+        assert!(write_wrapped_line_number(&mut out, 1, "->"));
+        assert_eq!(out, "->");
+    }
+
+    #[test]
+    fn test_line_numbers_wrap_indicator_config() {
+        let config: crate::editor::Config =
+            toml::from_str("[gutters.line-numbers]\nwrap-indicator = \"↪\"").unwrap();
+        assert_eq!(config.gutters.line_numbers.wrap_indicator, "↪");
+        assert_eq!(config.gutters.line_numbers.min_width, 3);
+    }
+
+    #[test]
     fn test_default_gutter_widths() {
         let mut view = View::new(DocumentId::default(), GutterConfig::default());
         view.area = Rect::new(40, 40, 40, 40);
@@ -407,7 +438,10 @@ mod tests {
 
         let gutters = GutterConfig {
             layout: vec![GutterType::Diagnostics, GutterType::LineNumbers],
-            line_numbers: GutterLineNumbersConfig { min_width: 10 },
+            line_numbers: GutterLineNumbersConfig {
+                min_width: 10,
+                ..Default::default()
+            },
         };
 
         let mut view = View::new(DocumentId::default(), gutters);
@@ -430,7 +464,10 @@ mod tests {
     fn test_line_numbers_gutter_width_resizes() {
         let gutters = GutterConfig {
             layout: vec![GutterType::Diagnostics, GutterType::LineNumbers],
-            line_numbers: GutterLineNumbersConfig { min_width: 1 },
+            line_numbers: GutterLineNumbersConfig {
+                min_width: 1,
+                ..Default::default()
+            },
         };
 
         let mut view = View::new(DocumentId::default(), gutters);

@@ -165,16 +165,20 @@ where
     deserializer.deserialize_any(GutterVisitor)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", default, deny_unknown_fields)]
 pub struct GutterLineNumbersConfig {
     /// Minimum number of characters to use for line number gutter. Defaults to 3.
     pub min_width: usize,
+    pub wrap_indicator: String,
 }
 
 impl Default for GutterLineNumbersConfig {
     fn default() -> Self {
-        Self { min_width: 3 }
+        Self {
+            min_width: 3,
+            wrap_indicator: String::new(),
+        }
     }
 }
 
